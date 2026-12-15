@@ -9,7 +9,7 @@
 <link rel="icon" href="logo.png">
 <meta property="og:title" content="Stoic Ink Co. — Walk the Stoa">
 <meta property="og:description" content="Philosophy You Wear. A 3D temple of Stoic designs.">
-<meta property="og:image" content="banner.jpg">
+<meta property="og:image" content="logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
 <style>
@@ -21,8 +21,8 @@ canvas{display:block;touch-action:none}
 button{font:inherit;cursor:pointer}
 
 /* intro */
-#intro{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:1.4rem;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 9vh);background:#000 url(banner.jpg) center/cover no-repeat;transition:opacity 1.2s ease,visibility 1.2s}
-#intro::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(0,0,0,.15) 0%,rgba(0,0,0,.75) 70%,#000 100%)}
+#intro{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:1.4rem;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 9vh);background:#000 url(banner.png) center 38%/min(100%,1376px) auto no-repeat;transition:opacity 1.2s ease,visibility 1.2s}
+#intro::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 40%,rgba(0,0,0,.5) 85%,#000 100%)}
 #intro>*{position:relative}
 #intro.gone{opacity:0;visibility:hidden}
 #intro .spacer{height:28vh}
@@ -37,7 +37,7 @@ button{font:inherit;cursor:pointer}
 /* HUD */
 #hud{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 18px);display:flex;justify-content:space-between;align-items:center;padding:0 22px;z-index:5;pointer-events:none;opacity:0;transition:opacity 1s}
 #hud.on{opacity:1}
-#hud img{width:54px;height:54px;border-radius:50%;pointer-events:auto}
+#hud img{width:64px;height:64px;filter:drop-shadow(0 0 6px #000);pointer-events:auto}
 #count{font-family:'Cinzel',serif;font-size:.8rem;letter-spacing:.2em;color:var(--gold2);background:rgba(0,0,0,.55);border:1px solid rgba(201,162,74,.45);padding:.5rem .9rem}
 #hint{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 96px);z-index:5;font-size:1rem;font-style:italic;color:#bfb08a;text-align:center;pointer-events:none;opacity:0;transition:opacity 1s;padding:0 1rem;width:100%}
 #hint.on{opacity:1}
@@ -57,7 +57,7 @@ button{font:inherit;cursor:pointer}
 #panel .row{display:flex;gap:10px;flex-wrap:wrap}
 #panel .row .btn{flex:1;text-align:center;text-decoration:none;padding:1rem .6rem}
 #close{position:absolute;top:calc(env(safe-area-inset-top,0px) + 74px);right:22px;width:48px;height:48px;border-radius:50%;border:1px solid var(--gold);background:#000;color:var(--gold2);font-size:1.4rem;z-index:2}
-@media (max-aspect-ratio:1/1){#intro{background-size:170% auto;background-position:center 30%}}
+@media (max-aspect-ratio:1/1){#intro{background-size:175% auto;background-position:center 32%}}
 @media (max-width:600px){
   #panel{top:auto;height:auto;max-height:86vh;width:100%;border-left:0;border-top:1px solid rgba(201,162,74,.4);transform:translateY(105%);padding-top:28px;border-radius:18px 18px 0 0}
   #panel img{width:58%;align-self:center}
@@ -294,7 +294,7 @@ oracle.position.set(0,0,END_Z); scene.add(oracle);
 orb.userData.oracle=true;
 // muro di fondo con logo
 const endWall = new THREE.Mesh(new THREE.PlaneGeometry(HALL_W+4,12), wallMat); endWall.position.set(0,6,END_Z-4); scene.add(endWall);
-loader.load('logo.png',t=>{t.colorSpace=THREE.SRGBColorSpace;const m=new THREE.Mesh(new THREE.PlaneGeometry(3.4,3.4),new THREE.MeshBasicMaterial({map:t,toneMapped:false}));m.position.set(0,6.4,END_Z-3.95);scene.add(m);});
+loader.load('logo.png',t=>{t.colorSpace=THREE.SRGBColorSpace;const m=new THREE.Mesh(new THREE.PlaneGeometry(4.2,4.2),new THREE.MeshBasicMaterial({map:t,toneMapped:false,transparent:true}));m.position.set(0,6.4,END_Z-3.95);scene.add(m);});
 // ingresso: muro dietro la camera
 const startWall = new THREE.Mesh(new THREE.PlaneGeometry(HALL_W+4,12), wallMat); startWall.position.set(0,6,8); startWall.rotation.y=Math.PI; scene.add(startWall);
 
