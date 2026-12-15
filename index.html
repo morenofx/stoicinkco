@@ -50,6 +50,8 @@ button{font:inherit;cursor:pointer}
 #cap .k{font-family:'Cinzel',serif;font-size:.62rem;letter-spacing:.25em;color:var(--gold)}
 #cap .n{font-family:'Cinzel',serif;font-weight:700;font-size:1.05rem;color:var(--cream);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #cap .i{font-size:.8rem;color:#9a8f76}
+#cap .cb{width:40px;height:40px;flex:none;border:1px solid var(--gold);border-radius:50%;background:#000;color:var(--gold2);font-size:1.3rem;line-height:1}
+#cap .cb.x{position:absolute;top:-18px;right:-10px;width:34px;height:34px;font-size:1.1rem}
 #cap .btn{padding:.75rem 1rem;font-size:.8rem;text-decoration:none;white-space:nowrap}
 #nav button{width:56px;height:56px;border-radius:50%;border:1px solid var(--gold);background:rgba(0,0,0,.6);color:var(--gold2);font-size:1.3rem}
 #nav button.shop{white-space:nowrap;width:auto;border-radius:28px;padding:0 1.3rem;font-family:'Cinzel',serif;font-size:.78rem;letter-spacing:.2em}
@@ -66,6 +68,7 @@ button{font:inherit;cursor:pointer}
 #panel .row .btn{flex:1;text-align:center;text-decoration:none;padding:1rem .6rem}
 #close{position:absolute;top:calc(env(safe-area-inset-top,0px) + 74px);right:22px;width:48px;height:48px;border-radius:50%;border:1px solid var(--gold);background:#000;color:var(--gold2);font-size:1.4rem;z-index:2}
 @media (max-aspect-ratio:1/1){#intro{background-size:175% auto;background-position:center 32%}}
+@media (max-width:440px){#cap{gap:.45rem;padding:.7rem .6rem}#cap .i{display:none}#cap .k{letter-spacing:.12em}#cap .n{font-size:.95rem;white-space:normal;line-height:1.15}#cap .btn{padding:.7rem .6rem;font-size:.7rem;letter-spacing:.12em}#cap .cb{width:36px;height:36px}}
 @media (max-width:600px){
   #panel{top:auto;height:auto;max-height:86vh;width:100%;border-left:0;border-top:1px solid rgba(201,162,74,.4);transform:translateY(105%);padding-top:28px;border-radius:18px 18px 0 0}
   #panel img{width:58%;align-self:center}
@@ -91,12 +94,12 @@ button{font:inherit;cursor:pointer}
 </div>
 
 <div id="hud"><img src="logo.png" alt="Stoic Ink Co."><div id="count">0 / 0 DISCOVERED</div></div>
-<div id="hint">Use ▲ ▼ to visit each work · swipe to walk freely · tap a work to open it</div>
-<div id="cap"><div class="tx"><div class="k" id="cK"></div><div class="n" id="cN"></div><div class="i" id="cI">tap the work for details</div></div><a class="btn solid" id="cBuy" target="_blank" rel="noopener">BUY NOW</a></div>
+<div id="hint">▲ ▼ or swipe to walk · drag to look · tap a work to see it up close</div>
+<div id="cap"><button class="cb" id="cPrev" aria-label="Previous work">‹</button><div class="tx"><div class="k" id="cK"></div><div class="n" id="cN"></div><div class="i" id="cI">tap the work for details</div></div><a class="btn solid" id="cBuy" target="_blank" rel="noopener">BUY NOW</a><button class="cb" id="cNext" aria-label="Next work">›</button><button class="cb x" id="cX" aria-label="Back to walking">×</button></div>
 <div id="nav">
-  <button id="back" aria-label="Previous work">▲</button>
+  <button id="back" aria-label="Walk back">▲</button>
   <button class="shop" id="shopAll">FULL SHOP</button>
-  <button id="fwd" aria-label="Next work">▼</button>
+  <button id="fwd" aria-label="Walk forward">▼</button>
 </div>
 
 <aside id="panel" aria-hidden="true">
@@ -345,8 +348,11 @@ function nearest(dir){ // primo quadro davanti (dir 1) o dietro (-1) alla camera
   const z=camPos.z; if(dir>0){ for(let i=0;i<N;i++) if(frames[i].z<z-1) return i; return N; }
   for(let i=N-1;i>=0;i--) if(frames[i].z>z+1) return i; return -1;
 }
-document.getElementById('fwd').onclick=()=>{ if(!oracleOn&&!focus) setTour(nearest(1)); };
-document.getElementById('back').onclick=()=>{ if(!oracleOn&&!focus) setTour(nearest(-1)); };
+document.getElementById('fwd').onclick=()=>walk(SPACING);
+document.getElementById('back').onclick=()=>walk(-SPACING);
+document.getElementById('cPrev').onclick=()=>{ if(tour!==null) setTour(Math.max(0,tour-1)); };
+document.getElementById('cNext').onclick=()=>{ if(tour!==null) setTour(Math.min(N-1,tour+1)); };
+document.getElementById('cX').onclick=()=>endTour();
 document.getElementById('shopAll').onclick=()=>open(SHOP+REF,'_blank');
 // trascina: orizzontale = guarda, verticale = cammina
 let down=null, moved=0;
@@ -367,7 +373,8 @@ function tap(x,y){
   if(!hits.length) return;
   const o=hits[0].object;
   if(o.userData.oracle) return openOracle();
-  openPanel(o.userData.idx);
+  const k=o.userData.idx;
+  if(tour===k) openPanel(k); else setTour(k);
 }
 
 /* ---------- pannello ---------- */
