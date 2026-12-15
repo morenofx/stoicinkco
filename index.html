@@ -44,7 +44,7 @@ button{font:inherit;cursor:pointer}
 #hint.on{opacity:1}
 #nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 28px);z-index:5;display:flex;gap:12px;opacity:0;transition:opacity 1s;pointer-events:none}
 #nav.on{opacity:1;pointer-events:auto}
-#cap{position:fixed;left:50%;transform:translate(-50%,20px);bottom:calc(env(safe-area-inset-bottom,0px) + 100px);z-index:6;width:min(92vw,440px);background:rgba(0,0,0,.78);border:1px solid rgba(201,162,74,.5);padding:.8rem 1rem;display:flex;align-items:center;gap:.8rem;opacity:0;pointer-events:none;transition:opacity .5s,transform .5s}
+#cap{position:fixed;left:50%;transform:translate(-50%,20px);bottom:calc(env(safe-area-inset-bottom,0px) + 26px);z-index:6;width:min(92vw,440px);background:rgba(0,0,0,.78);border:1px solid rgba(201,162,74,.5);padding:.8rem 1rem;display:flex;align-items:center;gap:.8rem;opacity:0;pointer-events:none;transition:opacity .5s,transform .5s}
 #cap.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 #cap .tx{flex:1;min-width:0}
 #cap .k{font-family:'Cinzel',serif;font-size:.62rem;letter-spacing:.25em;color:var(--gold)}
@@ -323,10 +323,10 @@ function setTour(i){
   if(i>=N){ endTour(); tZ=MIN_Z; return; }
   tour=i; const f=frames[i];
   $('cK').textContent=(i+1)+' / '+N+' · '+f.p[2].toUpperCase(); $('cN').textContent=f.p[1];
-  $('cBuy').href='https://www.etsy.com/listing/'+f.p[0]+REF; $('cap').classList.add('on'); $('hint').classList.remove('on');
+  $('cBuy').href='https://www.etsy.com/listing/'+f.p[0]+REF; $('cap').classList.add('on'); $('nav').classList.remove('on'); $('hint').classList.remove('on');
   if(!f.seen){f.seen=true;seen++;updCount(); if(seen===N) setTimeout(()=>toast('YOU HAVE WALKED THE WHOLE STOA<br><span style="font-size:.8em;opacity:.8">Now ask the Oracle at the end of the hall</span>'),900);}
 }
-function endTour(){ if(tour===null) return; tour=null; tZ=camPos.z; $('cap').classList.remove('on'); }
+function endTour(){ if(tour===null) return; tour=null; tZ=camPos.z; $('cap').classList.remove('on'); $('nav').classList.add('on'); }
 function nearest(dir){ // primo quadro davanti (dir 1) o dietro (-1) alla camera
   if(tour!==null) return tour+dir;
   const z=camPos.z; if(dir>0){ for(let i=0;i<N;i++) if(frames[i].z<z-1) return i; return N; }
@@ -375,7 +375,7 @@ function openPanel(i){
   $('panel').classList.add('on'); $('panel').setAttribute('aria-hidden','false');
   if(!f.seen){f.seen=true;seen++;updCount(); if(seen===N) setTimeout(()=>toast('YOU HAVE WALKED THE WHOLE STOA<br><span style="font-size:.8em;opacity:.8">Now ask the Oracle at the end of the hall</span>'),900);}
 }
-function closePanel(){ if(!focus) return; if(tour===null) tZ=focus.z+3.2; else tour=frames.indexOf(focus); if(tour!==null) setTour(tour); focus=null; $('nav').classList.add('on'); $('panel').classList.remove('on'); $('panel').setAttribute('aria-hidden','true'); }
+function closePanel(){ if(!focus) return; if(tour===null) tZ=focus.z+3.2; else tour=frames.indexOf(focus); focus=null; if(tour!==null) setTour(tour); else $('nav').classList.add('on'); $('panel').classList.remove('on'); $('panel').setAttribute('aria-hidden','true'); }
 $('close').onclick=closePanel;
 $('pNext').onclick=()=>{ const i=frames.indexOf(focus); focus=null; openPanel((i+1)%N); };
 function updCount(){ $('count').textContent=seen+' / '+N+' DISCOVERED'; }
@@ -407,10 +407,10 @@ function loop(){
   const vf = focus || (tour!==null ? frames[tour] : null);
   if(vf){
     // vola davanti al quadro, lungo la sua normale
-    const portrait = innerWidth<innerHeight, d = portrait ? 4.4 : 3.6;
+    const portrait = innerWidth<innerHeight, d = portrait ? 4.6 : 4.6;
     const ry=vf.g.rotation.y, gp=vf.g.position;
-    camPos.lerp(tmpQ.set(gp.x+Math.sin(ry)*d, portrait?3.0:3.3, gp.z+Math.cos(ry)*d),1-Math.pow(.004,dt));
-    look.lerp(tmpQ.set(gp.x, portrait?2.75:3.3, gp.z),1-Math.pow(.002,dt));
+    camPos.lerp(tmpQ.set(gp.x+Math.sin(ry)*d, 2.7, gp.z+Math.cos(ry)*d),1-Math.pow(.004,dt));
+    look.lerp(tmpQ.set(gp.x, focus?3.3:(portrait?2.15:2.35), gp.z),1-Math.pow(.002,dt));
     camZ=camPos.z; tZ=camZ; yaw=tYaw=0;
   }else{
     camZ+=(tZ-camZ)*(1-Math.pow(.03,dt));
