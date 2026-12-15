@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Stoic Ink Co. — Walk the Stoa</title>
+<meta name="description" content="Stoic Ink Co. — Philosophy You Wear. Walk a torch-lit temple of Stoic, Roman, Greek and Norse designs and take one home.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="logo.png">
+<meta property="og:title" content="Stoic Ink Co. — Walk the Stoa">
+<meta property="og:description" content="Philosophy You Wear. A 3D temple of Stoic designs.">
+<meta property="og:image" content="banner.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#c9a24a;--gold2:#e8cf8e;--ink:#0a0a0a;--cream:#efe6d2}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#000;color:var(--cream);font-family:'Cormorant Garamond',Georgia,serif;overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+canvas{display:block;touch-action:none}
+.cinzel{font-family:'Cinzel',serif;letter-spacing:.18em}
+button{font:inherit;cursor:pointer}
+
+/* intro */
+#intro{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:1.4rem;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 9vh);background:#000 url(banner.jpg) center/cover no-repeat;transition:opacity 1.2s ease,visibility 1.2s}
+#intro::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(0,0,0,.15) 0%,rgba(0,0,0,.75) 70%,#000 100%)}
+#intro>*{position:relative}
+#intro.gone{opacity:0;visibility:hidden}
+#intro .spacer{height:28vh}
+.btn{border:1px solid var(--gold);background:rgba(0,0,0,.55);color:var(--gold2);padding:1rem 2.4rem;font-family:'Cinzel',serif;letter-spacing:.25em;font-size:1rem;transition:background .3s,color .3s,transform .2s}
+.btn:hover{background:var(--gold);color:#000}
+.btn:active{transform:scale(.97)}
+.btn.solid{background:var(--gold);color:#000;font-weight:700}
+.btn.solid:hover{background:var(--gold2)}
+#intro p{font-style:italic;font-size:1.15rem;color:#cfc3a5;text-align:center;max-width:30rem;padding:0 1.5rem}
+#load{font-size:.85rem;color:#8b7d5c;letter-spacing:.2em}
+
+/* HUD */
+#hud{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 18px);display:flex;justify-content:space-between;align-items:center;padding:0 22px;z-index:5;pointer-events:none;opacity:0;transition:opacity 1s}
+#hud.on{opacity:1}
+#hud img{width:54px;height:54px;border-radius:50%;pointer-events:auto}
+#count{font-family:'Cinzel',serif;font-size:.8rem;letter-spacing:.2em;color:var(--gold2);background:rgba(0,0,0,.55);border:1px solid rgba(201,162,74,.45);padding:.5rem .9rem}
+#hint{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 96px);z-index:5;font-size:1rem;font-style:italic;color:#bfb08a;text-align:center;pointer-events:none;opacity:0;transition:opacity 1s;padding:0 1rem;width:100%}
+#hint.on{opacity:1}
+#nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 28px);z-index:5;display:flex;gap:12px;opacity:0;transition:opacity 1s;pointer-events:none}
+#nav.on{opacity:1;pointer-events:auto}
+#nav button{width:56px;height:56px;border-radius:50%;border:1px solid var(--gold);background:rgba(0,0,0,.6);color:var(--gold2);font-size:1.3rem}
+#nav button.shop{white-space:nowrap;width:auto;border-radius:28px;padding:0 1.3rem;font-family:'Cinzel',serif;font-size:.78rem;letter-spacing:.2em}
+
+/* product panel */
+#panel{position:fixed;z-index:10;right:0;top:0;bottom:0;width:min(420px,100%);background:linear-gradient(180deg,rgba(8,7,5,.94),rgba(0,0,0,.97));border-left:1px solid rgba(201,162,74,.4);padding:calc(env(safe-area-inset-top,0px) + 70px) 30px calc(env(safe-area-inset-bottom,0px) + 40px);display:flex;flex-direction:column;gap:1.1rem;transform:translateX(105%);transition:transform .6s cubic-bezier(.2,.8,.2,1);overflow-y:auto}
+#panel.on{transform:none}
+#panel img{width:100%;aspect-ratio:1;object-fit:cover;border:1px solid rgba(201,162,74,.35)}
+#panel .kind{font-family:'Cinzel',serif;font-size:.72rem;letter-spacing:.3em;color:var(--gold)}
+#panel h2{font-family:'Cinzel',serif;font-weight:700;font-size:1.55rem;letter-spacing:.06em;color:var(--cream);line-height:1.2}
+#panel .line{font-style:italic;font-size:1.2rem;color:#cdbf9c;line-height:1.4}
+#panel .meta{font-size:1rem;color:#9a8f76;line-height:1.5}
+#panel .row{display:flex;gap:10px;flex-wrap:wrap}
+#panel .row .btn{flex:1;text-align:center;text-decoration:none;padding:1rem .6rem}
+#close{position:absolute;top:calc(env(safe-area-inset-top,0px) + 74px);right:22px;width:48px;height:48px;border-radius:50%;border:1px solid var(--gold);background:#000;color:var(--gold2);font-size:1.4rem;z-index:2}
+@media (max-aspect-ratio:1/1){#intro{background-size:170% auto;background-position:center 30%}}
+@media (max-width:600px){
+  #panel{top:auto;height:auto;max-height:86vh;width:100%;border-left:0;border-top:1px solid rgba(201,162,74,.4);transform:translateY(105%);padding-top:28px;border-radius:18px 18px 0 0}
+  #panel img{width:58%;align-self:center}
+  #close{top:18px;right:18px}
+}
+
+/* oracle */
+#oracle{position:fixed;inset:0;z-index:12;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:1.6rem;background:rgba(0,0,0,.82);opacity:0;visibility:hidden;transition:opacity .8s,visibility .8s;padding:2rem;text-align:center}
+#oracle.on{opacity:1;visibility:visible}
+#oracle .q{font-size:clamp(1.5rem,4.5vw,2.6rem);font-style:italic;color:var(--cream);max-width:46rem;line-height:1.3}
+#oracle .a{font-family:'Cinzel',serif;letter-spacing:.3em;color:var(--gold);font-size:.85rem}
+#oracle .t{font-family:'Cinzel',serif;letter-spacing:.35em;color:#8b7d5c;font-size:.75rem}
+#toast{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%) scale(.9);z-index:15;font-family:'Cinzel',serif;letter-spacing:.2em;color:var(--gold2);font-size:clamp(1rem,3vw,1.5rem);text-align:center;opacity:0;transition:opacity .8s,transform .8s;pointer-events:none;text-shadow:0 0 20px #000,0 0 40px #000;padding:0 1rem}
+#toast.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+</style>
+</head>
+<body>
+
+<div id="intro">
+  <button class="btn" id="enter" disabled>ENTER THE STOA</button>
+  <p>A torch-lit temple of Stoic, Roman, Greek and Norse designs.<br>Walk the Stoa. Find the piece that speaks to you.</p>
+  <div id="load">LIGHTING THE TORCHES…</div>
+</div>
+
+<div id="hud"><img src="logo.png" alt="Stoic Ink Co."><div id="count">0 / 0 DISCOVERED</div></div>
+<div id="hint">Scroll or swipe to walk · drag to look · tap a work to open it</div>
+<div id="nav">
+  <button id="back" aria-label="Walk back">▲</button>
+  <button class="shop" id="shopAll">FULL SHOP</button>
+  <button id="fwd" aria-label="Walk forward">▼</button>
+</div>
+
+<aside id="panel" aria-hidden="true">
+  <button id="close" aria-label="Close">×</button>
+  <img id="pImg" alt="">
+  <div class="kind" id="pKind"></div>
+  <h2 id="pName"></h2>
+  <div class="line" id="pLine"></div>
+  <div class="meta" id="pMeta">Printed to order and shipped from the nearest print house. Sizes, colours and price on Etsy, with secure checkout.</div>
+  <div class="row">
+    <a class="btn solid" id="pBuy" target="_blank" rel="noopener">BUY NOW</a>
+  </div>
+  <div class="row">
+    <button class="btn" id="pNext">NEXT WORK →</button>
+  </div>
+</aside>
+
+<div id="oracle">
+  <div class="t">THE ORACLE SPEAKS</div>
+  <div class="q" id="oQ"></div>
+  <div class="a" id="oA"></div>
+  <div class="row" style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center">
+    <button class="btn" id="oAgain">ASK AGAIN</button>
+    <button class="btn solid" id="oShop">VISIT THE SHOP</button>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+
+const SHOP = 'https://www.etsy.com/shop/StoicInkCo';
+const REF = '?utm_source=stoa&utm_medium=site';
+// I prodotti: id = annuncio Etsy, foto in img/<id>.jpg
+const P = [
+  ['4513648019','SPQR','Tee','The Senate and People of Rome, in four letters.'],
+  ['4487732707','Memento Cogitare','Tee','Remember to think.'],
+  ['4520352163','Si Vis Pacem','Tee','If you want peace, prepare for war.'],
+  ['4639971134','Sympatheia','Tee','All things are woven together. — Marcus Aurelius'],
+  ['4639826901','Prometheus','Tee','He stole fire for us and paid the price.'],
+  ['4639808080','Janus','Tee','One face to the past, one to what comes.'],
+  ['4486972741','Dante','Tee','Midway upon the journey of our life…'],
+  ['4547668842','Sol Invictus','Tee','The unconquered sun rises every day.'],
+  ['4632758313','Norse Raven','Embroidered Beanie','Huginn and Muninn: thought and memory.'],
+  ['4517785752','Alea Iacta Est','Tee','The die is cast. Caesar, at the Rubicon.'],
+  ['4483462196','Spartan','Tee','Come back with your shield, or on it.'],
+  ['4474888838','Eye of Horus','Tee','Protection, health and royal power.'],
+  ['4633504220','Roman Legion','Tee','Discipline built an empire.'],
+  ['4485745512','Edgar Allan Poe','Tee','Quoth the Raven, “Nevermore.”'],
+  ['4640633693','Cosmic Microcosm','Tee','Look at the world from above.'],
+  ['4460748262','Poseidon','Tee','Lord of the sea, shaker of the earth.'],
+  ['4468077610','Yggdrasil','Tee','The World Tree that holds the nine worlds.'],
+  ['4639504085','Egyptian Mystery','Tee','Secrets older than the pyramids.'],
+  ['4633085898','The Raven','Hoodie','Once upon a midnight dreary…'],
+];
+const QUOTES = [
+  ['You have power over your mind, not outside events. Realize this, and you will find strength.','Marcus Aurelius'],
+  ['We suffer more often in imagination than in reality.','Seneca'],
+  ['It is not things that disturb us, but our judgements about things.','Epictetus'],
+  ['The impediment to action advances action. What stands in the way becomes the way.','Marcus Aurelius'],
+  ['Luck is what happens when preparation meets opportunity.','Seneca'],
+  ['No man is free who is not master of himself.','Epictetus'],
+  ['Waste no more time arguing what a good man should be. Be one.','Marcus Aurelius'],
+  ['Begin at once to live, and count each separate day as a separate life.','Seneca'],
+  ['First say to yourself what you would be; then do what you have to do.','Epictetus'],
+  ['Memento mori. Remember you will die — so live well today.','The Stoics'],
+  ['Amor fati. Love your fate, whatever it brings.','The Stoics'],
+  ['He who fears death will never do anything worthy of a living man.','Seneca'],
+];
+
+/* ---------- renderer & scene ---------- */
+const R = new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+R.setPixelRatio(Math.min(devicePixelRatio,1.75));
+R.setSize(innerWidth,innerHeight);
+R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.5;
+R.outputColorSpace = THREE.SRGBColorSpace;
+document.body.prepend(R.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x030201);
+scene.fog = new THREE.FogExp2(0x070403, 0.03);
+const cam = new THREE.PerspectiveCamera(innerWidth<innerHeight?78:62, innerWidth/innerHeight, .1, 200);
+
+/* ---------- procedural textures ---------- */
+function marble(base, vein, n){
+  const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');
+  g.fillStyle=base;g.fillRect(0,0,512,512);
+  for(let i=0;i<4000;i++){g.fillStyle=`rgba(255,255,255,${Math.random()*.025})`;g.fillRect(Math.random()*512,Math.random()*512,2,2)}
+  g.strokeStyle=vein;
+  for(let i=0;i<n;i++){g.lineWidth=Math.random()*1.6+.3;g.globalAlpha=Math.random()*.5+.15;g.beginPath();let x=Math.random()*512,y=Math.random()*512;g.moveTo(x,y);
+    for(let k=0;k<8;k++){x+=(Math.random()-.5)*160;y+=(Math.random()-.3)*110;g.quadraticCurveTo(x+(Math.random()-.5)*60,y+(Math.random()-.5)*60,x,y)}g.stroke()}
+  g.globalAlpha=1;const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t;
+}
+const floorTex = marble('#16130f','#6b5a3a',26); floorTex.repeat.set(3,14);
+const colTex = marble('#2a251d','#8a7752',14); colTex.repeat.set(1,2);
+
+/* ---------- temple ---------- */
+const SPACING = 6.5, N = P.length;
+const LEN = Math.ceil(N/2)*SPACING*2/2 + 22; // lunghezza sala
+const HALL_W = 13, WALL_X = 6.6;
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(HALL_W+4, LEN+40), new THREE.MeshStandardMaterial({map:floorTex,roughness:.28,metalness:.35}));
+floor.rotation.x=-Math.PI/2; floor.position.z=-LEN/2+10; scene.add(floor);
+// passatoia oro al centro
+const runner = new THREE.Mesh(new THREE.PlaneGeometry(1.6, LEN+40), new THREE.MeshStandardMaterial({color:0x2a0d08,roughness:.9}));
+runner.rotation.x=-Math.PI/2; runner.position.set(0,.005,-LEN/2+10); scene.add(runner);
+for (const s of [-1,1]){
+  const edge = new THREE.Mesh(new THREE.PlaneGeometry(.06, LEN+40), new THREE.MeshBasicMaterial({color:0x8c6d2c}));
+  edge.rotation.x=-Math.PI/2; edge.position.set(s*.83,.008,-LEN/2+10); scene.add(edge);
+}
+const wallMat = new THREE.MeshStandardMaterial({color:0x0d0a07,roughness:.95});
+for (const s of [-1,1]){
+  const w = new THREE.Mesh(new THREE.PlaneGeometry(LEN+40, 12), wallMat);
+  w.rotation.y = -s*Math.PI/2; w.position.set(s*(WALL_X+.4),6,-LEN/2+10); scene.add(w);
+}
+const ceil = new THREE.Mesh(new THREE.PlaneGeometry(HALL_W+4, LEN+40), new THREE.MeshStandardMaterial({color:0x050403,roughness:1}));
+ceil.rotation.x=Math.PI/2; ceil.position.set(0,9,-LEN/2+10); scene.add(ceil);
+
+// colonne doriche
+const colMat = new THREE.MeshStandardMaterial({map:colTex,roughness:.55,metalness:.1,color:0xb9a988});
+const shaftG = new THREE.CylinderGeometry(.42,.5,7,20,1);
+const capG = new THREE.BoxGeometry(1.25,.32,1.25), baseG = new THREE.BoxGeometry(1.3,.35,1.3);
+const echG = new THREE.CylinderGeometry(.62,.44,.3,20);
+function column(x,z){
+  const g=new THREE.Group();
+  const s=new THREE.Mesh(shaftG,colMat); s.position.y=3.85; g.add(s);
+  const e=new THREE.Mesh(echG,colMat); e.position.y=7.5; g.add(e);
+  const c=new THREE.Mesh(capG,colMat); c.position.y=7.8; g.add(c);
+  const b=new THREE.Mesh(baseG,colMat); b.position.y=.17; g.add(b);
+  g.position.set(x,0,z); scene.add(g);
+}
+// architrave
+const beamMat = new THREE.MeshStandardMaterial({color:0x6d6047,roughness:.7});
+
+/* ---------- torce + fiamme ---------- */
+const flames=[];
+function flameTex(){
+  const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');
+  const r=g.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,'rgba(255,240,200,1)');r.addColorStop(.25,'rgba(255,170,60,.85)');r.addColorStop(.6,'rgba(200,80,10,.25)');r.addColorStop(1,'rgba(0,0,0,0)');
+  g.fillStyle=r;g.fillRect(0,0,128,128);return new THREE.CanvasTexture(c);
+}
+const FT = flameTex();
+const bowlG = new THREE.CylinderGeometry(.32,.12,.3,14), standG = new THREE.CylinderGeometry(.05,.08,1.9,8);
+const bronze = new THREE.MeshStandardMaterial({color:0x6b4a1e,metalness:.85,roughness:.35});
+function torch(x,z,withLight){
+  const st=new THREE.Mesh(standG,bronze); st.position.set(x,.95,z); scene.add(st);
+  const bw=new THREE.Mesh(bowlG,bronze); bw.position.set(x,2,z); scene.add(bw);
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:FT,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));
+  sp.position.set(x,2.45,z); sp.scale.set(1.1,1.5,1); scene.add(sp);
+  let L=null; if(withLight){L=new THREE.PointLight(0xffa24a,40,22,1.2);L.position.set(0,3.2,z-SPACING/2);scene.add(L)}
+  flames.push({sp,L,ph:Math.random()*10});
+}
+
+/* ---------- quadri (prodotti) ---------- */
+const loader = new THREE.TextureLoader();
+const frameMat = new THREE.MeshStandardMaterial({color:0xc9a24a,metalness:.95,roughness:.28});
+const frames=[]; let loaded=0;
+const goldLine = new THREE.MeshBasicMaterial({color:0xc9a24a});
+P.forEach((p,i)=>{
+  const side = i%2===0 ? -1 : 1;
+  const z = -8 - Math.floor(i/2)*SPACING - (side>0?SPACING/2:0);
+  const g = new THREE.Group();
+  const fr = new THREE.Mesh(new THREE.BoxGeometry(3.1,3.1,.18), frameMat); g.add(fr);
+  const inner = new THREE.Mesh(new THREE.PlaneGeometry(2.95,2.95), new THREE.MeshBasicMaterial({color:0x000000})); inner.position.z=.095; g.add(inner);
+  const art = new THREE.Mesh(new THREE.PlaneGeometry(2.8,2.8), new THREE.MeshBasicMaterial({color:0x222222}));
+  art.position.z=.1; g.add(art);
+  loader.load('img/'+p[0]+'.jpg', t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;art.material=new THREE.MeshBasicMaterial({map:t,toneMapped:false});done()}, undefined, done);
+  // targhetta
+  const plate = new THREE.Mesh(new THREE.PlaneGeometry(2.2,.42), new THREE.MeshBasicMaterial({map:plateTex(p[1]),transparent:true,toneMapped:false}));
+  plate.position.set(0,-1.95,.05); g.add(plate);
+  g.position.set(side*(WALL_X-.05),3.3,z); g.rotation.y = -side*(Math.PI/2-(innerWidth<innerHeight?.6:.32));
+  scene.add(g);
+  // luce sopra il quadro
+  // colonne tra un quadro e l'altro
+  column(side*(WALL_X-1.9), z+SPACING/2); column(side*(WALL_X-1.9), z-SPACING/2);
+  const hit = art; hit.userData.idx=i;
+  frames.push({p,g,art,z,side,seen:false});
+});
+function plateTex(txt){
+  const c=document.createElement('canvas');c.width=512;c.height=98;const g=c.getContext('2d');
+  g.fillStyle='rgba(10,8,5,.9)';g.fillRect(0,0,512,98);g.strokeStyle='#c9a24a';g.lineWidth=3;g.strokeRect(4,4,504,90);
+  g.fillStyle='#e8cf8e';g.font='600 40px Cinzel, Georgia, serif';g.textAlign='center';g.textBaseline='middle';
+  const t=txt.toUpperCase();g.fillText(t,256,52,470);const tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;return tx;
+}
+function done(){loaded++; const el=document.getElementById('load'); if(loaded>=N){el.textContent='THE TORCHES ARE LIT';const b=document.getElementById('enter');b.disabled=false;}else el.textContent='LIGHTING THE TORCHES… '+Math.round(loaded/N*100)+'%';}
+const END_Z = frames[frames.length-1].z - 10;
+
+// torce lungo la passatoia, luce vera solo su alcune (mobile)
+for(let z=-4; z>END_Z+2; z-=SPACING*2){ torch(-3.2,z,true); torch(3.2,z-SPACING,false); }
+
+// architravi sulle colonne
+for (const s of [-1,1]){
+  const b=new THREE.Mesh(new THREE.BoxGeometry(1.3,.55,Math.abs(END_Z)+6),beamMat); b.position.set(s*(WALL_X-1.9),8.2,END_Z/2+1); scene.add(b);
+}
+
+/* ---------- l'Oracolo in fondo ---------- */
+const oracle = new THREE.Group();
+const ped = new THREE.Mesh(new THREE.CylinderGeometry(1.1,1.3,1.6,24), colMat); ped.position.y=.8; oracle.add(ped);
+const orb = new THREE.Mesh(new THREE.IcosahedronGeometry(.85,1), new THREE.MeshStandardMaterial({color:0xc9a24a,metalness:1,roughness:.18,emissive:0x3a2608,flatShading:true}));
+orb.position.y=3; oracle.add(orb);
+const halo = new THREE.Sprite(new THREE.SpriteMaterial({map:FT,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,opacity:.55,color:0xffd27a}));
+halo.scale.set(5,5,1); halo.position.y=3; oracle.add(halo);
+const oL = new THREE.PointLight(0xffc46a,30,16,1.5); oL.position.y=3.2; oracle.add(oL);
+oracle.position.set(0,0,END_Z); scene.add(oracle);
+orb.userData.oracle=true;
+// muro di fondo con logo
+const endWall = new THREE.Mesh(new THREE.PlaneGeometry(HALL_W+4,12), wallMat); endWall.position.set(0,6,END_Z-4); scene.add(endWall);
+loader.load('logo.png',t=>{t.colorSpace=THREE.SRGBColorSpace;const m=new THREE.Mesh(new THREE.PlaneGeometry(3.4,3.4),new THREE.MeshBasicMaterial({map:t,toneMapped:false}));m.position.set(0,6.4,END_Z-3.95);scene.add(m);});
+// ingresso: muro dietro la camera
+const startWall = new THREE.Mesh(new THREE.PlaneGeometry(HALL_W+4,12), wallMat); startWall.position.set(0,6,8); startWall.rotation.y=Math.PI; scene.add(startWall);
+
+scene.add(new THREE.HemisphereLight(0x8a7350,0x1a120a,1.1));
+
+/* ---------- braci che salgono ---------- */
+const EM=500, ePos=new Float32Array(EM*3), eSp=new Float32Array(EM);
+for(let i=0;i<EM;i++){ePos[i*3]=(Math.random()-.5)*12;ePos[i*3+1]=Math.random()*9;ePos[i*3+2]=6-Math.random()*(Math.abs(END_Z)+10);eSp[i]=.15+Math.random()*.5}
+const eG=new THREE.BufferGeometry(); eG.setAttribute('position',new THREE.BufferAttribute(ePos,3));
+const embers=new THREE.Points(eG,new THREE.PointsMaterial({color:0xffb25a,size:.06,transparent:true,opacity:.85,blending:THREE.AdditiveBlending,depthWrite:false}));
+scene.add(embers);
+
+/* ---------- movimento ---------- */
+let camZ=6, tZ=6, yaw=0, tYaw=0, pitch=0, tPitch=0;
+let focus=null; // frame aperto
+const MIN_Z=END_Z+7, MAX_Z=6;
+const camPos=new THREE.Vector3(0,2.6,6), look=new THREE.Vector3();
+function walk(d){ if(focus||oracleOn) return; tZ=THREE.MathUtils.clamp(tZ-d,MIN_Z,MAX_Z); }
+addEventListener('wheel',e=>{walk(e.deltaY*.012);},{passive:true});
+addEventListener('keydown',e=>{
+  if(e.key==='ArrowUp'||e.key==='w') walk(SPACING/2);
+  if(e.key==='ArrowDown'||e.key==='s') walk(-SPACING/2);
+  if(e.key==='ArrowLeft'||e.key==='a') tYaw+=.35;
+  if(e.key==='ArrowRight'||e.key==='d') tYaw-=.35;
+  if(e.key==='Escape'){closePanel();closeOracle();}
+});
+document.getElementById('fwd').onclick=()=>walk(SPACING);
+document.getElementById('back').onclick=()=>walk(-SPACING);
+document.getElementById('shopAll').onclick=()=>open(SHOP+REF,'_blank');
+// trascina: orizzontale = guarda, verticale = cammina
+let down=null, moved=0;
+R.domElement.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY,yaw:tYaw,z:tZ,p:tPitch};moved=0;});
+addEventListener('pointermove',e=>{ if(!down||focus||oracleOn) return;
+  const dx=e.clientX-down.x, dy=e.clientY-down.y; moved=Math.max(moved,Math.abs(dx)+Math.abs(dy));
+  tYaw=down.yaw+dx*.004; tPitch=THREE.MathUtils.clamp(down.p+0,-.3,.3);
+  tZ=THREE.MathUtils.clamp(down.z+dy*.03,MIN_Z,MAX_Z);
+});
+addEventListener('pointerup',e=>{ if(down && moved<8) tap(e.clientX,e.clientY); down=null; });
+
+const ray=new THREE.Raycaster(), mv=new THREE.Vector2();
+function tap(x,y){
+  if(focus||oracleOn) return;
+  mv.set(x/innerWidth*2-1,-(y/innerHeight)*2+1); ray.setFromCamera(mv,cam);
+  const hits=ray.intersectObjects([...frames.map(f=>f.art),orb],false);
+  if(!hits.length) return;
+  const o=hits[0].object;
+  if(o.userData.oracle) return openOracle();
+  openPanel(o.userData.idx);
+}
+
+/* ---------- pannello ---------- */
+const $=id=>document.getElementById(id);
+let seen=0;
+function openPanel(i){
+  const f=frames[i]; focus=f;
+  $('pImg').src='img/'+f.p[0]+'.jpg'; $('pImg').alt=f.p[1];
+  $('pKind').textContent=f.p[2].toUpperCase();
+  $('pName').textContent=f.p[1]; $('pLine').textContent=f.p[3];
+  $('pBuy').href='https://www.etsy.com/listing/'+f.p[0]+REF;
+  $('pMeta').textContent=(f.p[2].includes('Beanie')?'Embroidered to order on a cuffed knit beanie':f.p[2]==='Hoodie'?'Printed to order on a heavyweight hoodie':'Printed to order on a premium cotton tee')+' and shipped from the nearest print house. Sizes, colours and price on Etsy, with secure checkout.';
+  $('nav').classList.remove('on');
+  $('panel').classList.add('on'); $('panel').setAttribute('aria-hidden','false');
+  if(!f.seen){f.seen=true;seen++;updCount(); if(seen===N) setTimeout(()=>toast('YOU HAVE WALKED THE WHOLE STOA<br><span style="font-size:.8em;opacity:.8">Now ask the Oracle at the end of the hall</span>'),900);}
+}
+function closePanel(){ if(!focus) return; tZ=focus.z+3.2; focus=null; $('nav').classList.add('on'); $('panel').classList.remove('on'); $('panel').setAttribute('aria-hidden','true'); }
+$('close').onclick=closePanel;
+$('pNext').onclick=()=>{ const i=frames.indexOf(focus); focus=null; openPanel((i+1)%N); };
+function updCount(){ $('count').textContent=seen+' / '+N+' DISCOVERED'; }
+let toastT; function toast(h){ $('toast').innerHTML=h; $('toast').classList.add('on'); clearTimeout(toastT); toastT=setTimeout(()=>$('toast').classList.remove('on'),3800); }
+
+/* ---------- oracolo ---------- */
+let oracleOn=false, lastQ=-1;
+function openOracle(){
+  let k; do{k=Math.floor(Math.random()*QUOTES.length)}while(k===lastQ); lastQ=k;
+  $('oQ').textContent='“'+QUOTES[k][0]+'”'; $('oA').textContent='— '+QUOTES[k][1].toUpperCase();
+  oracleOn=true; $('oracle').classList.add('on'); spin=6;
+}
+function closeOracle(){ oracleOn=false; $('oracle').classList.remove('on'); }
+$('oAgain').onclick=openOracle;
+$('oShop').onclick=()=>open(SHOP+REF,'_blank');
+$('oracle').addEventListener('click',e=>{ if(e.target.id==='oracle') closeOracle(); });
+
+/* ---------- ingresso ---------- */
+$('enter').onclick=()=>{
+  $('intro').classList.add('gone'); $('hud').classList.add('on'); $('nav').classList.add('on'); $('hint').classList.add('on');
+  updCount(); tZ=0; setTimeout(()=>$('hint').classList.remove('on'),7000);
+};
+
+/* ---------- loop ---------- */
+let spin=0; const clock=new THREE.Clock();
+const tmpQ=new THREE.Vector3();
+function loop(){
+  const dt=Math.min(clock.getDelta(),.05), t=clock.elapsedTime;
+  if(focus){
+    // vola davanti al quadro
+    const fx=focus.side*(WALL_X-3.3);
+    camPos.lerp(tmpQ.set(fx,3.3,focus.z),1-Math.pow(.02,dt));
+    look.lerp(tmpQ.set(focus.side*WALL_X,3.3,focus.z),1-Math.pow(.01,dt));
+    camZ=camPos.z; tZ=camZ;
+  }else{
+    camZ+=(tZ-camZ)*(1-Math.pow(.03,dt));
+    yaw+=(tYaw-yaw)*(1-Math.pow(.02,dt));
+    tYaw*= (down?1:Math.pow(.6,dt)); // torna dritto piano piano
+    const bob=Math.sin(camZ*1.3)*.04;
+    camPos.lerp(tmpQ.set(Math.sin(t*.3)*.15,2.6+bob,camZ),1-Math.pow(.02,dt));
+    look.lerp(tmpQ.set(camPos.x-Math.sin(yaw)*10,2.7,camPos.z-Math.cos(yaw)*10),1-Math.pow(.004,dt));
+  }
+  cam.position.copy(camPos); cam.lookAt(look);
+  // fiamme
+  for(const f of flames){const k=.85+Math.sin(t*9+f.ph)*.08+Math.sin(t*23+f.ph*2)*.06; f.sp.scale.set(1.1*k,1.5*k,1); if(f.L) f.L.intensity=14*k;}
+  // braci
+  const a=eG.attributes.position.array;
+  for(let i=0;i<EM;i++){a[i*3+1]+=eSp[i]*dt; a[i*3]+=Math.sin(t+i)*.002; if(a[i*3+1]>9){a[i*3+1]=0;}}
+  eG.attributes.position.needsUpdate=true;
+  // oracolo
+  spin*=Math.pow(.3,dt); orb.rotation.y+=dt*(.4+spin); orb.rotation.x=Math.sin(t*.5)*.2; orb.position.y=3+Math.sin(t*1.2)*.15;
+  halo.material.opacity=.45+Math.sin(t*2)*.12;
+  // quadri vicini: leggero respiro della cornice
+  R.render(scene,cam);
+  requestAnimationFrame(loop);
+}
+loop();
+addEventListener('resize',()=>{cam.fov=innerWidth<innerHeight?78:62;cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();R.setSize(innerWidth,innerHeight);});
+</script>
+</body>
+</html>
