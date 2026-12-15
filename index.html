@@ -44,6 +44,13 @@ button{font:inherit;cursor:pointer}
 #hint.on{opacity:1}
 #nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 28px);z-index:5;display:flex;gap:12px;opacity:0;transition:opacity 1s;pointer-events:none}
 #nav.on{opacity:1;pointer-events:auto}
+#cap{position:fixed;left:50%;transform:translate(-50%,20px);bottom:calc(env(safe-area-inset-bottom,0px) + 100px);z-index:6;width:min(92vw,440px);background:rgba(0,0,0,.78);border:1px solid rgba(201,162,74,.5);padding:.8rem 1rem;display:flex;align-items:center;gap:.8rem;opacity:0;pointer-events:none;transition:opacity .5s,transform .5s}
+#cap.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#cap .tx{flex:1;min-width:0}
+#cap .k{font-family:'Cinzel',serif;font-size:.62rem;letter-spacing:.25em;color:var(--gold)}
+#cap .n{font-family:'Cinzel',serif;font-weight:700;font-size:1.05rem;color:var(--cream);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#cap .i{font-size:.8rem;color:#9a8f76}
+#cap .btn{padding:.75rem 1rem;font-size:.8rem;text-decoration:none;white-space:nowrap}
 #nav button{width:56px;height:56px;border-radius:50%;border:1px solid var(--gold);background:rgba(0,0,0,.6);color:var(--gold2);font-size:1.3rem}
 #nav button.shop{white-space:nowrap;width:auto;border-radius:28px;padding:0 1.3rem;font-family:'Cinzel',serif;font-size:.78rem;letter-spacing:.2em}
 
@@ -84,11 +91,12 @@ button{font:inherit;cursor:pointer}
 </div>
 
 <div id="hud"><img src="logo.png" alt="Stoic Ink Co."><div id="count">0 / 0 DISCOVERED</div></div>
-<div id="hint">Scroll or swipe to walk · drag to look · tap a work to open it</div>
+<div id="hint">Use ▲ ▼ to visit each work · swipe to walk freely · tap a work to open it</div>
+<div id="cap"><div class="tx"><div class="k" id="cK"></div><div class="n" id="cN"></div><div class="i" id="cI">tap the work for details</div></div><a class="btn solid" id="cBuy" target="_blank" rel="noopener">BUY NOW</a></div>
 <div id="nav">
-  <button id="back" aria-label="Walk back">▲</button>
+  <button id="back" aria-label="Previous work">▲</button>
   <button class="shop" id="shopAll">FULL SHOP</button>
-  <button id="fwd" aria-label="Walk forward">▼</button>
+  <button id="fwd" aria-label="Next work">▼</button>
 </div>
 
 <aside id="panel" aria-hidden="true">
@@ -313,7 +321,7 @@ let camZ=6, tZ=6, yaw=0, tYaw=0, pitch=0, tPitch=0;
 let focus=null; // frame aperto
 const MIN_Z=END_Z+7, MAX_Z=6;
 const camPos=new THREE.Vector3(0,2.6,6), look=new THREE.Vector3();
-function walk(d){ if(focus||oracleOn) return; tZ=THREE.MathUtils.clamp(tZ-d,MIN_Z,MAX_Z); }
+function walk(d){ if(focus||oracleOn) return; endTour(); tZ=THREE.MathUtils.clamp(tZ-d,MIN_Z,MAX_Z); }
 addEventListener('wheel',e=>{walk(e.deltaY*.012);},{passive:true});
 addEventListener('keydown',e=>{
   if(e.key==='ArrowUp'||e.key==='w') walk(SPACING/2);
@@ -322,14 +330,30 @@ addEventListener('keydown',e=>{
   if(e.key==='ArrowRight'||e.key==='d') tYaw-=.35;
   if(e.key==='Escape'){closePanel();closeOracle();}
 });
-document.getElementById('fwd').onclick=()=>walk(SPACING);
-document.getElementById('back').onclick=()=>walk(-SPACING);
+let tour=null;
+function setTour(i){
+  if(i<0){ endTour(); tZ=MAX_Z-6; return; }
+  if(i>=N){ endTour(); tZ=MIN_Z; return; }
+  tour=i; const f=frames[i];
+  $('cK').textContent=(i+1)+' / '+N+' · '+f.p[2].toUpperCase(); $('cN').textContent=f.p[1];
+  $('cBuy').href='https://www.etsy.com/listing/'+f.p[0]+REF; $('cap').classList.add('on'); $('hint').classList.remove('on');
+  if(!f.seen){f.seen=true;seen++;updCount(); if(seen===N) setTimeout(()=>toast('YOU HAVE WALKED THE WHOLE STOA<br><span style="font-size:.8em;opacity:.8">Now ask the Oracle at the end of the hall</span>'),900);}
+}
+function endTour(){ if(tour===null) return; tour=null; tZ=camPos.z; $('cap').classList.remove('on'); }
+function nearest(dir){ // primo quadro davanti (dir 1) o dietro (-1) alla camera
+  if(tour!==null) return tour+dir;
+  const z=camPos.z; if(dir>0){ for(let i=0;i<N;i++) if(frames[i].z<z-1) return i; return N; }
+  for(let i=N-1;i>=0;i--) if(frames[i].z>z+1) return i; return -1;
+}
+document.getElementById('fwd').onclick=()=>{ if(!oracleOn&&!focus) setTour(nearest(1)); };
+document.getElementById('back').onclick=()=>{ if(!oracleOn&&!focus) setTour(nearest(-1)); };
 document.getElementById('shopAll').onclick=()=>open(SHOP+REF,'_blank');
 // trascina: orizzontale = guarda, verticale = cammina
 let down=null, moved=0;
 R.domElement.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY,yaw:tYaw,z:tZ,p:tPitch};moved=0;});
 addEventListener('pointermove',e=>{ if(!down||focus||oracleOn) return;
   const dx=e.clientX-down.x, dy=e.clientY-down.y; moved=Math.max(moved,Math.abs(dx)+Math.abs(dy));
+  if(tour!==null){ if(moved<12) return; endTour(); down.z=camPos.z; down.y=e.clientY; down.yaw=tYaw; return; }
   tYaw=down.yaw+dx*.004; tPitch=THREE.MathUtils.clamp(down.p+0,-.3,.3);
   tZ=THREE.MathUtils.clamp(down.z+dy*.03,MIN_Z,MAX_Z);
 });
@@ -356,11 +380,11 @@ function openPanel(i){
   $('pName').textContent=f.p[1]; $('pLine').textContent=f.p[3];
   $('pBuy').href='https://www.etsy.com/listing/'+f.p[0]+REF;
   $('pMeta').textContent=(f.p[2].includes('Beanie')?'Embroidered to order on a cuffed knit beanie':f.p[2]==='Hoodie'?'Printed to order on a heavyweight hoodie':'Printed to order on a premium cotton tee')+' and shipped from the nearest print house. Sizes, colours and price on Etsy, with secure checkout.';
-  $('nav').classList.remove('on');
+  $('nav').classList.remove('on'); $('cap').classList.remove('on');
   $('panel').classList.add('on'); $('panel').setAttribute('aria-hidden','false');
   if(!f.seen){f.seen=true;seen++;updCount(); if(seen===N) setTimeout(()=>toast('YOU HAVE WALKED THE WHOLE STOA<br><span style="font-size:.8em;opacity:.8">Now ask the Oracle at the end of the hall</span>'),900);}
 }
-function closePanel(){ if(!focus) return; tZ=focus.z+3.2; focus=null; $('nav').classList.add('on'); $('panel').classList.remove('on'); $('panel').setAttribute('aria-hidden','true'); }
+function closePanel(){ if(!focus) return; if(tour===null) tZ=focus.z+3.2; else tour=frames.indexOf(focus); if(tour!==null) setTour(tour); focus=null; $('nav').classList.add('on'); $('panel').classList.remove('on'); $('panel').setAttribute('aria-hidden','true'); }
 $('close').onclick=closePanel;
 $('pNext').onclick=()=>{ const i=frames.indexOf(focus); focus=null; openPanel((i+1)%N); };
 function updCount(){ $('count').textContent=seen+' / '+N+' DISCOVERED'; }
@@ -389,12 +413,14 @@ let spin=0; const clock=new THREE.Clock();
 const tmpQ=new THREE.Vector3();
 function loop(){
   const dt=Math.min(clock.getDelta(),.05), t=clock.elapsedTime;
-  if(focus){
-    // vola davanti al quadro
-    const fx=focus.side*(WALL_X-3.3);
-    camPos.lerp(tmpQ.set(fx,3.3,focus.z),1-Math.pow(.02,dt));
-    look.lerp(tmpQ.set(focus.side*WALL_X,3.3,focus.z),1-Math.pow(.01,dt));
-    camZ=camPos.z; tZ=camZ;
+  const vf = focus || (tour!==null ? frames[tour] : null);
+  if(vf){
+    // vola davanti al quadro, lungo la sua normale
+    const portrait = innerWidth<innerHeight, d = portrait ? 4.4 : 3.6;
+    const ry=vf.g.rotation.y, gp=vf.g.position;
+    camPos.lerp(tmpQ.set(gp.x+Math.sin(ry)*d, portrait?3.0:3.3, gp.z+Math.cos(ry)*d),1-Math.pow(.004,dt));
+    look.lerp(tmpQ.set(gp.x, portrait?2.75:3.3, gp.z),1-Math.pow(.002,dt));
+    camZ=camPos.z; tZ=camZ; yaw=tYaw=0;
   }else{
     camZ+=(tZ-camZ)*(1-Math.pow(.03,dt));
     yaw+=(tYaw-yaw)*(1-Math.pow(.02,dt));
